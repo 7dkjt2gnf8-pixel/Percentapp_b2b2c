@@ -1,7 +1,7 @@
 // Service Worker for Percent+ B2B2C — enables fully offline use after first load.
 // Fully independent from the original Percent+ app's service worker (sw.js):
 // distinct cache name, distinct precached files, distinct offline fallback.
-const CACHE_NAME = 'percent-plus-b2b2c-v1';
+const CACHE_NAME = 'percent-plus-b2b2c-v2';
 const PRECACHE_URLS = [
   './percent-plus-b2b2c.html',
   './apple-touch-icon-b2b2c.png'
@@ -39,7 +39,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if(event.request.mode === 'navigate'){
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request.url, { cache: 'no-store' })
         .then((networkResponse) => {
           const responseClone = networkResponse.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -54,7 +54,7 @@ self.addEventListener('fetch', (event) => {
   // Network-first for everything else (images, etc.): try to fetch fresh
   // content, but always save a copy in cache for offline use.
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request.url, { cache: 'no-store' })
       .then((networkResponse) => {
         const responseClone = networkResponse.clone();
         caches.open(CACHE_NAME).then((cache) => {
